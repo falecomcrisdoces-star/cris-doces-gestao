@@ -1,0 +1,21 @@
+// Datas sempre em texto ISO (AAAA-MM-DD) internamente; na interface, DD/MM/AAAA.
+export const pad = (n) => String(n).padStart(2, '0');
+export const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const fromIso = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+export const isIso = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(fromIso(s)) === s;
+export const isTime = (t) => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+export const addDays = (s, n) => { const d = fromIso(s); d.setDate(d.getDate() + n); return iso(d); };
+export const monthKey = (s) => s.slice(0, 7);
+export const monthRange = (key) => { const [y, m] = key.split('-').map(Number); return { from: `${key}-01`, to: iso(new Date(y, m, 0)) }; };
+export const daysInMonth = (key) => Number(monthRange(key).to.slice(8));
+export const addMonths = (key, n) => { const [y, m] = key.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+export const weekRange = (s) => { const off = (fromIso(s).getDay() + 6) % 7; return { from: addDays(s, -off), to: addDays(s, 6 - off) }; };
+export const inRange = (s, { from, to }) => (!from || s >= from) && (!to || s <= to);
+export const formatBR = (s) => (isIso(s) ? s.split('-').reverse().join('/') : '—');
+export const formatShort = (s) => (isIso(s) ? s.slice(8) + '/' + s.slice(5, 7) : '—');
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+export const monthName = (key) => MESES[Number(key.slice(5)) - 1];
+export const monthLabel = (key) => `${monthName(key)} de ${key.slice(0, 4)}`;
+export const monthShort = (key) => monthName(key).slice(0, 3);
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+export const weekdayName = (s) => DIAS[fromIso(s).getDay()];
